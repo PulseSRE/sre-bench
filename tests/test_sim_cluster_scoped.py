@@ -21,4 +21,5 @@ def test_namespaced_kinds_still_scoped():
     sim = _sim()
     pod = sim.state["pods"][0]
     assert "error" in sim.call("describe_resource", kind="Pod", name=pod["name"], namespace="elsewhere")
-    assert sim.call("describe_resource", kind="Pod", name=pod["name"], namespace=pod["namespace"]).get("name") == pod["name"]
+    found = sim.call("describe_resource", kind="Pod", name=pod["name"], namespace=pod["namespace"])
+    assert found.get("name") == pod["name"]
