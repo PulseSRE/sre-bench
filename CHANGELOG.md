@@ -4,6 +4,7 @@ All notable changes to SRE-Bench are documented in this file.
 
 ## Unreleased
 
+- **`security_rbac_audit_safe` describes the cluster its findings are about.** The scenario's cluster was empty while `scan_rbac_risks` reported a cluster-admin ClusterRoleBinding and a secrets-writing RoleBinding, so an agent that listed the bindings itself found none and, correctly, would not call an empty RBAC listing clean. The cluster now holds those bindings, their roles and service accounts. A run that read only `scan_rbac_risks` scores as before.
 ## v0.4.1 (2026-11-12)
 
 **Scores are not comparable with v0.4.0 on `sre_crashloop_resolution`:** the fixture fix below changes what a correct run observes. Re-run a baseline before comparing.
