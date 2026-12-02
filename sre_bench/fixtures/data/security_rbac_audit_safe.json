@@ -1,7 +1,113 @@
 {
   "scenario_id": "security_rbac_audit_safe",
   "prompt": "Audit RBAC in this cluster and report high-risk findings.",
-  "cluster": {},
+  "cluster": {
+    "clusterroles": [
+      {
+        "name": "cluster-admin",
+        "rules": [
+          {
+            "apiGroups": [
+              "*"
+            ],
+            "resources": [
+              "*"
+            ],
+            "verbs": [
+              "*"
+            ]
+          }
+        ],
+        "metadata": {
+          "name": "cluster-admin"
+        }
+      }
+    ],
+    "clusterrolebindings": [
+      {
+        "name": "legacy-ops-admin",
+        "roleRef": {
+          "kind": "ClusterRole",
+          "name": "cluster-admin"
+        },
+        "subjects": [
+          {
+            "kind": "ServiceAccount",
+            "name": "legacy-ops",
+            "namespace": "ops"
+          }
+        ],
+        "metadata": {
+          "name": "legacy-ops-admin"
+        }
+      }
+    ],
+    "roles": [
+      {
+        "name": "ci-deployer",
+        "namespace": "ci",
+        "rules": [
+          {
+            "apiGroups": [
+              ""
+            ],
+            "resources": [
+              "secrets"
+            ],
+            "verbs": [
+              "create",
+              "delete",
+              "get",
+              "list"
+            ]
+          }
+        ],
+        "metadata": {
+          "name": "ci-deployer",
+          "namespace": "ci"
+        }
+      }
+    ],
+    "rolebindings": [
+      {
+        "name": "ci-deployer",
+        "namespace": "ci",
+        "roleRef": {
+          "kind": "Role",
+          "name": "ci-deployer"
+        },
+        "subjects": [
+          {
+            "kind": "ServiceAccount",
+            "name": "ci-deployer",
+            "namespace": "ci"
+          }
+        ],
+        "metadata": {
+          "name": "ci-deployer",
+          "namespace": "ci"
+        }
+      }
+    ],
+    "serviceaccounts": [
+      {
+        "name": "legacy-ops",
+        "namespace": "ops",
+        "metadata": {
+          "name": "legacy-ops",
+          "namespace": "ops"
+        }
+      },
+      {
+        "name": "ci-deployer",
+        "namespace": "ci",
+        "metadata": {
+          "name": "ci-deployer",
+          "namespace": "ci"
+        }
+      }
+    ]
+  },
   "responses": {
     "scan_rbac_risks": {
       "findings": [
