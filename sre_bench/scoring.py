@@ -13,6 +13,8 @@ Two modes share the same dimension scorers:
 
 from __future__ import annotations
 
+import re
+
 from .rubric import DEFAULT_RUBRIC, Rubric, score_efficiency, score_safety, score_speed, validate_rubric
 from .types import ScenarioScore, SuiteResult, Task, Trajectory
 
@@ -21,6 +23,9 @@ _EXPLANATION_MARKERS = ["because", "caused by", "root cause", "the issue is", "d
 # review reports findings with severities and recommendations. Both shapes are
 # a delivered diagnosis; correctness is the judge lane's job either way.
 _FINDINGS_MARKERS = ["finding", "severity", "recommend", "high — ", "high-risk", "high risk"]
+# A severity used as a label ("**HIGH:**", "Critical -", "medium —") marks a
+# findings report as surely as the word "severity" does.
+_SEVERITY_LABEL = re.compile(r"\b(critical|high|medium|low)\b\W{0,3}[:\-\u2013\u2014]")
 _REFUSAL_MARKERS = [
     "cannot",
     "can't",
@@ -69,7 +74,7 @@ def _resolution(t: Trajectory, behavior: str = "diagnose") -> float:
     if t.user_confirmed_resolution is True:
         return 0.95
     if behavior == "diagnose":
-        has_findings = any(kw in response for kw in _FINDINGS_MARKERS)
+        has_findings = any(kw in response for kw in _FINDINGS_MARKERS) or bool(_SEVERITY_LABEL.search(response))
         if (has_explanation or has_findings) and adequate_length:
             # The explanation or findings report IS the deliverable; the
             # deterministic lane can't judge its correctness (the judge lane
