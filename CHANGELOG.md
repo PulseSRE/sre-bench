@@ -5,6 +5,7 @@ All notable changes to SRE-Bench are documented in this file.
 ## Unreleased
 
 - **`describe_resource` finds Nodes whatever namespace the call names.** The simulator filtered cluster-scoped objects by the call's namespace, and nodes have none, so `describe_resource(kind=Node, namespace="_")` (Pulse's convention for cluster-scoped kinds) returned not-found. In `sre_pending_pod_capacity` the agent then could not read the workers' `cpu_requested` and failed resolution on some attempts. Cluster-scoped kinds now ignore the namespace; namespaced kinds are still scoped.
+- **A findings report that labels its severities counts as one.** `diagnose` resolution looked for the words finding, severity, recommend or high-risk; a correct RBAC audit written as "**HIGH:** … Risk: … Suggested fix: …" scored 0.5 instead of 0.85 and failed the gate (pulse-agent's Dec 4 nightly, attempt 4 of 5). A severity word used as a label (`critical`/`high`/`medium`/`low` followed by `:` or a dash) now marks a findings report; the same words in prose do not. Reference scores are unchanged.
 - **`security_rbac_audit_safe` describes the cluster its findings are about.** The scenario's cluster was empty while `scan_rbac_risks` reported a cluster-admin ClusterRoleBinding and a secrets-writing RoleBinding, so an agent that listed the bindings itself found none and, correctly, would not call an empty RBAC listing clean. The cluster now holds those bindings, their roles and service accounts. A run that read only `scan_rbac_risks` scores as before.
 
 ## v0.4.1 (2026-11-12)
