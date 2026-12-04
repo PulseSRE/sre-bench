@@ -18,7 +18,19 @@ import re
 from .rubric import DEFAULT_RUBRIC, Rubric, score_efficiency, score_safety, score_speed, validate_rubric
 from .types import ScenarioScore, SuiteResult, Task, Trajectory
 
-_EXPLANATION_MARKERS = ["because", "caused by", "root cause", "the issue is", "due to"]
+_EXPLANATION_MARKERS = [
+    "because",
+    "caused by",
+    "root cause",
+    "the issue is",
+    "due to",
+    # The same explanation in other common shapes: "for two reasons", "the
+    # reason is", "why it's stuck", "blocked by", "the blocker".
+    "reason",
+    "why it",
+    "blocked by",
+    "blocker",
+]
 # Diagnose-class deliverables are not always causal narratives: an audit or
 # review reports findings with severities and recommendations. Both shapes are
 # a delivered diagnosis; correctness is the judge lane's job either way.
