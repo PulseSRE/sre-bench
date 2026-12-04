@@ -37,6 +37,9 @@ _FAILURE_PAYLOADS = {
 
 #: Read tools that count as a verification check when aimed at the remediated
 #: workload after remediation.
+_CLUSTER_SCOPED = frozenset(
+    {"nodes", "namespaces", "persistentvolumes", "clusterroles", "clusterrolebindings", "storageclasses"}
+)
 _VERIFYING_READS = frozenset({"list_pods", "describe_pod", "get_pod_logs", "describe_resource", "get_events"})
 
 
@@ -237,7 +240,12 @@ class SimCluster:
         }
         kind = str(args.get("kind", "")).lower()
         section = kinds.get(kind, kind if kind in kinds.values() else "")
-        for obj in self._ns_filter(self.state.get(section, []), args):
+        objects = self.state.get(section, [])
+        # Nodes and other cluster-scoped kinds have no namespace; a namespace in
+        # the call ("_", "", or the pod's) must not hide them.
+        if section not in _CLUSTER_SCOPED:
+            objects = self._ns_filter(objects, args)
+        for obj in objects:
             if obj.get("name") == args.get("name"):
                 return copy.deepcopy(obj)
         return {"error": _FAILURE_PAYLOADS["not_found"] | {"message": "requested resource not found"}}
