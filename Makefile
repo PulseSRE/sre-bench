@@ -27,6 +27,8 @@ else
 endif
 	@echo "--- ruff (CI parity) ---"
 	@$(CI_VENV)/bin/ruff check .
+	@echo "--- mypy (CI parity) ---"
+	@$(CI_VENV)/bin/mypy
 	@echo "--- pytest (CI parity: no optional extras) ---"
 	@$(CI_VENV)/bin/pytest tests/ -q
 	@echo "--- reference gate (CI parity) ---"
@@ -38,6 +40,7 @@ verify: lint test
 
 lint:
 	@ruff check .
+	@mypy
 
 test:
 	@pytest tests/ -q

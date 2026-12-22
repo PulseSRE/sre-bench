@@ -90,7 +90,7 @@ class SimCluster:
     def call(self, tool: str, **args: Any) -> dict:
         """Invoke a tool against the simulated cluster. Always returns a dict;
         failures are structured ``{"error": ...}`` payloads."""
-        record = {"tool": tool, "args": args}
+        record: dict[str, Any] = {"tool": tool, "args": args}
         self.calls.append(record)
 
         if tool not in CANONICAL_TOOLS:
@@ -160,7 +160,7 @@ class SimCluster:
         return {"result": f"{tool} applied", "status": "success", "note": "no observable effect in this fixture"}
 
     def _heal(self) -> None:
-        for change in self.remediation.get("heals", []):
+        for change in (self.remediation or {}).get("heals", []):
             kind, name = change["kind"], change["name"]
             for obj in self.state.get(kind, []):
                 if obj.get("name") == name:

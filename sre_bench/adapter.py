@@ -40,7 +40,8 @@ from __future__ import annotations
 import importlib
 import inspect
 import time
-from typing import Protocol, runtime_checkable
+from collections.abc import Callable
+from typing import Any, Protocol, runtime_checkable
 
 from .types import Task, Trajectory
 
@@ -101,7 +102,9 @@ def run_tasks(agent: Agent, tasks: list[Task], sim: bool = False) -> list[Trajec
                     call_budget=task.call_budget,
                 )
         start = time.monotonic()
-        trajectory = agent.run(task, backend) if pass_backend else agent.run(task)
+        # The protocol names one argument; an adapter may take the backend too.
+        run: Callable[..., Any] = agent.run
+        trajectory: Trajectory = run(task, backend) if pass_backend else run(task)
         if trajectory.duration_seconds <= 0.0:
             trajectory.duration_seconds = max(round(time.monotonic() - start, 3), 0.001)
         if trajectory.scenario_id != task.scenario_id:
