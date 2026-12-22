@@ -124,7 +124,7 @@ make ci
 ```
 
 It builds a throwaway venv with exactly the extras CI installs (`.[dev]`, no
-optional `[judge]`/`[vertex]`) and runs ruff, the test suite and the reference
+optional `[judge]`/`[vertex]`) and runs ruff, mypy, the test suite and the reference
 gate there. Your own venv is not a reliable stand-in: an optional dependency
 that happens to be installed locally will hide a hard import in the base
 package, which is how a green local run once pushed a red CI.

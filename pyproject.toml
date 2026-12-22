@@ -23,7 +23,7 @@ classifiers = [
 [project.optional-dependencies]
 judge = ["anthropic>=0.40"]
 vertex = ["anthropic[vertex]>=0.40"]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.scripts]
 sre-bench = "sre_bench.cli:main"
@@ -44,3 +44,12 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.mypy]
+files = ["sre_bench"]
+python_version = "3.11"
+
+# An optional extra: CI installs only the dev extra, and the code guards the import.
+[[tool.mypy.overrides]]
+module = ["anthropic", "anthropic.*"]
+ignore_missing_imports = true
